@@ -1,0 +1,9 @@
+pycache/
+*.pyc
+logs.txt
+user_data.txt
+ref.txt
+promo.txt
+game.txt
+.DS_Store
+.env
