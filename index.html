@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}FriendHub — Главная{% endblock %}
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-4 fw-bold">Добро пожаловать в <span class="text-primary">FriendHub</span>!</h1>
+    <p class="lead text-muted mt-3">Сообщество Minecraft-энтузиастов, где каждый может найти друзей, моды, карты и серверы.</p>
+    {% if not logged_in %}
+        <div class="mt-4">
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg me-2">Регистрация</a>
+            <a href="{{ url_for('login') }}" class="btn btn-outline-primary btn-lg">Войти</a>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Быстрые ссылки -->
+<div class="row text-center mb-5">
+    <div class="col-md-3 mb-3">
+        <div class="p-3 rounded bg-primary bg-opacity-10">
+            <i class="fas fa-cube fa-2x text-primary mb-2"></i>
+            <h5>Моды</h5>
+            <a href="{{ url_for('resources', category='mod') }}" class="btn btn-sm btn-outline-primary">Посмотреть</a>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="p-3 rounded bg-success bg-opacity-10">
+            <i class="fas fa-map-marked-alt fa-2x text-success mb-2"></i>
+            <h5>Карты</h5>
+            <a href="{{ url_for('resources', category='map') }}" class="btn btn-sm btn-outline-success">Посмотреть</a>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="p-3 rounded bg-warning bg-opacity-10">
+            <i class="fas fa-server fa-2x text-warning mb-2"></i>
+            <h5>Серверы</h5>
+            <a href="{{ url_for('servers') }}" class="btn btn-sm btn-outline-warning">Посмотреть</a>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="p-3 rounded bg-info bg-opacity-10">
+            <i class="fas fa-comments fa-2x text-info mb-2"></i>
+            <h5>Форум</h5>
+            <a href="{{ url_for('forum') }}" class="btn btn-sm btn-outline-info">Обсудить</a>
+        </div>
+    </div>
+</div>
+
+{% if logged_in %}
+    <h3 class="mb-4">Ваши последние загрузки</h3>
+    {% if user_files %}
+        <div class="row">
+            {% for res in user_files[:4] %}
+            <div class="col-md-6 col-lg-3 mb-4">
+                <div class="resource-card resource-{{ res.category }}">
+                    {% if res.cover %}
+                        <img src="{{ url_for('static', filename='uploads/' + res.cover) }}" 
+                             class="w-100" style="height: 120px; object-fit: cover; border-radius: 16px 16px 0 0;">
+                    {% else %}
+                        <div class="resource-header" style="height: 120px;">
+                            {% if res.category == 'mod' %}<i class="fas fa-cube"></i>
+                            {% elif res.category == 'map' %}<i class="fas fa-map-marked-alt"></i>
+                            {% elif res.category == 'plugin' %}<i class="fas fa-plug"></i>
+                            {% elif res.category == 'pack' %}<i class="fas fa-box-open"></i>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                    <div class="resource-body p-2">
+                        <h6 class="resource-title">{{ res.title[:25] }}{% if res.title|length > 25 %}...{% endif %}</h6>
+                        <a href="{{ url_for('resource', resource_id=res.id) }}" class="btn btn-sm btn-outline-primary w-100 mt-2">Открыть</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center py-4">
+            <p>Вы ещё ничего не загрузили.</p>
+            <a href="{{ url_for('upload') }}" class="btn btn-primary">➕ Добавить первый файл</a>
+        </div>
+    {% endif %}
+
+    <h3 class="mt-5 mb-3">Последние загрузки сообщества</h3>
+{% endif %}
+
+<!-- Последние файлы (для всех) -->
+{% if resources %}
+    <div class="row">
+        {% for res in resources[:8] %}
+        <div class="col-md-6 col-lg-3 mb-4">
+            <div class="resource-card resource-{{ res.category }}">
+                {% if res.cover %}
+                    <img src="{{ url_for('static', filename='uploads/' + res.cover) }}" 
+                         class="w-100" style="height: 120px; object-fit: cover; border-radius: 16px 16px 0 0;">
+                {% else %}
+                    <div class="resource-header" style="height: 120px;">
+                        {% if res.category == 'mod' %}<i class="fas fa-cube"></i>
+                        {% elif res.category == 'map' %}<i class="fas fa-map-marked-alt"></i>
+                        {% elif res.category == 'plugin' %}<i class="fas fa-plug"></i>
+                        {% elif res.category == 'pack' %}<i class="fas fa-box-open"></i>
+                        {% endif %}
+                    </div>
+                {% endif %}
+                <div class="resource-body p-2">
+                    <h6 class="resource-title">{{ res.title[:25] }}{% if res.title|length > 25 %}...{% endif %}</h6>
+                    <div class="d-flex justify-content-between align-items-center mt-2">
+                        <span class="text-muted small">{{ res.author }}</span>
+                        {% if res.avg_rating > 0 %}
+                            <span class="text-warning"><i class="fas fa-star"></i> {{ res.avg_rating }}</span>
+                        {% endif %}
+                    </div>
+                    <a href="{{ url_for('resource', resource_id=res.id) }}" class="btn btn-sm btn-outline-primary w-100 mt-2">Подробнее</a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-4 text-muted">
+        {% if not logged_in %}
+            Зарегистрируйтесь, чтобы начать делиться своими проектами!
+        {% else %}
+            Станьте первым, кто загрузит файл!
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}FriendHub{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Стили сайта -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- Встроенные CSS-переменные для мгновенной загрузки тем -->
+    <style>
+        /* Светлая тема */
+        body.light {
+            --bg: #f9fafb;
+            --text: #111827;
+            --text-muted: #6b7280;
+            --card-bg: #ffffff;
+            --card-border: #e5e7eb;
+            --input-bg: #ffffff;
+            --input-border: #d1d5db;
+            --input-text: #111827;
+            --navbar-bg: linear-gradient(135deg, #4f46e5, #7c3aed);
+            --navbar-text: #ffffff;
+            --primary: #7c3aed;
+            --primary-hover: #6d28d9;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --star: #fbbf24;
+            --link: #7c3aed;
+        }
+
+        /* Тёмная тема */
+        body.dark {
+            --bg: #030712;
+            --text: #f3f4f6;
+            --text-muted: #9ca3af;
+            --card-bg: #111827;
+            --card-border: #1f2937;
+            --input-bg: #1f2937;
+            --input-border: #374151;
+            --input-text: #f3f4f6;
+            --navbar-bg: linear-gradient(135deg, #4c1d95, #6d28d9);
+            --navbar-text: #ffffff;
+            --primary: #7c3aed;
+            --primary-hover: #6d28d9;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --star: #fbbf24;
+            --link: #c4b5fd;
+        }
+
+        /* Elanora */
+        body.elanora {
+            --bg: #0a061a;
+            --text: #f0e6ff;
+            --text-muted: #c5b3e6;
+            --card-bg: #150f3d;
+            --card-border: #3a2a7a;
+            --input-bg: #20155a;
+            --input-border: #523a9d;
+            --input-text: #f0e6ff;
+            --navbar-bg: linear-gradient(135deg, #5a00a0, #9a3bea);
+            --navbar-text: #ffffff;
+            --primary: #9a3bea;
+            --primary-hover: #8a2bd0;
+            --success: #34d399;
+            --danger: #f87171;
+            --warning: #fcd34d;
+            --star: #fde047;
+            --link: #e0c9ff;
+        }
+
+        /* Общие стили */
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', system-ui, sans-serif;
+            transition: background-color 0.2s, color 0.2s;
+            padding-top: 88px;
+            line-height: 1.6;
+        }
+        .card, .resource-card, .forum-topic, .profile-header {
+            background: var(--card-bg) !important;
+            color: var(--text) !important;
+            border: 1px solid var(--card-border) !important;
+        }
+        .form-control {
+            background: var(--input-bg) !important;
+            border: 1px solid var(--input-border) !important;
+            color: var(--input-text) !important;
+        }
+        .form-control::placeholder {
+            color: var(--text-muted) !important;
+            opacity: 0.8 !important;
+        }
+        .navbar {
+            background: var(--navbar-bg) !important;
+        }
+        .navbar-brand,
+        .nav-link,
+        .text-white {
+            color: var(--navbar-text) !important;
+        }
+        a {
+            color: var(--link) !important;
+            text-decoration: none;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body class="elanora" id="body">
+    <!-- Навбар -->
+    <nav class="navbar navbar-dark">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a class="navbar-brand" href="{{ url_for('index') }}">FriendHub</a>
+            <div class="d-flex align-items-center">
+                {% if logged_in %}
+                    <span class="text-white me-3">🌟 {{ current_user.stars }} | {{ current_user.username }}</span>
+                    <a class="btn btn-outline-light btn-sm me-2" href="{{ url_for('profile') }}">Профиль</a>
+                    <a class="btn btn-outline-light btn-sm me-2" href="{{ url_for('upload') }}">➕ Добавить</a>
+                    {% if current_user.email == 'albert2011albert2011@gmail.com' %}
+                        <a class="btn btn-warning btn-sm me-2" href="{{ url_for('admin') }}">⚙️ Админка</a>
+                    {% endif %}
+                    <a class="btn btn-outline-light btn-sm" href="{{ url_for('logout') }}">Выйти</a>
+                {% else %}
+                    <a class="btn btn-outline-light btn-sm me-2" href="{{ url_for('login') }}">Войти</a>
+                    <a class="btn btn-light btn-sm" href="{{ url_for('register') }}">Регистрация</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Вкладки навигации -->
+    <div class="container">
+        <div class="category-tabs">
+            <a href="{{ url_for('index') }}" class="category-tab {% if request.endpoint == 'index' %}active{% endif %}">
+                <i class="fas fa-home"></i> Главная
+            </a>
+            <a href="{{ url_for('resources', category='mod') }}" class="category-tab {% if request.args.get('category') == 'mod' %}active{% endif %}">
+                <i class="fas fa-cube"></i> Моды
+            </a>
+            <a href="{{ url_for('resources', category='map') }}" class="category-tab {% if request.args.get('category') == 'map' %}active{% endif %}">
+                <i class="fas fa-map-marked-alt"></i> Карты
+            </a>
+            <a href="{{ url_for('resources', category='plugin') }}" class="category-tab {% if request.args.get('category') == 'plugin' %}active{% endif %}">
+                <i class="fas fa-plug"></i> Плагины
+            </a>
+            <a href="{{ url_for('resources', category='pack') }}" class="category-tab {% if request.args.get('category') == 'pack' %}active{% endif %}">
+                <i class="fas fa-box-open"></i> Сборки
+            </a>
+            <a href="{{ url_for('forum') }}" class="category-tab {% if request.endpoint in ['forum', 'create_topic', 'topic'] %}active{% endif %}">
+                <i class="fas fa-comments"></i> Форум
+            </a>
+            <a href="{{ url_for('servers') }}" class="category-tab {% if request.endpoint == 'servers' %}active{% endif %}">
+                <i class="fas fa-server"></i> Серверы
+            </a>
+        </div>
+    </div>
+
+    <!-- Основной контент -->
+    <div class="container">
+        <!-- Стандартные flash-сообщения -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ 'danger' if category == 'error' else 'success' if category == 'success' else 'warning' if category == 'warning' else 'info' }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <!-- Специальные сообщения (например, для промокодов) -->
+        {% if message %}
+            <div class="alert alert-{{ message_type }}">{{ message|safe }}</div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Переключатель тем -->
+    <div class="theme-toggle">
+        <button class="theme-btn light" data-theme="light" title="Светлая тема">☀️</button>
+        <button class="theme-btn dark" data-theme="dark" title="Тёмная тема">🌙</button>
+        <button class="theme-btn elanora" data-theme="elanora" title="Тема Elanora">💜</button>
+    </div>
+
+    <!-- Футер -->
+    <footer class="text-center">
+        <p>© 2025 FriendHub — сообщество Minecraft-энтузиастов ✨</p>
+    </footer>
+
+    <!-- Скрипты -->
+    <script>
+        function setTheme(theme) {
+            document.getElementById('body').className = theme;
+            localStorage.setItem('friendhub-theme', theme);
+            // Обновляем активную кнопку
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.theme === theme);
+            });
+        }
+
+        // При загрузке — применяем сохранённую тему
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem('friendhub-theme') || 'elanora';
+            setTheme(savedTheme);
+        });
+
+        // Обработка кликов по кнопкам тем
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                setTheme(btn.dataset.theme);
+            });
+        });
+    </script>
+</body>
+</html>

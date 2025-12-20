@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>{{ topic.title }}</h2>
+    <a href="{{ url_for('forum') }}" class="btn btn-outline-secondary">← Форум</a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <p class="text-muted">Автор: <strong>{{ topic.author }}</strong> • {{ topic.created }}</p>
+        <span class="badge bg-secondary">{{ category_label }}</span>
+    </div>
+</div>
+
+<!-- Комментарии -->
+<h4 class="mt-4">Сообщения ({{ comments|length }})</h4>
+{% for comment in comments %}
+<div class="forum-comment">
+    <strong>{{ comment.author }}:</strong> {{ comment.content }}
+    <div class="text-muted small mt-2">{{ comment.timestamp }}</div>
+</div>
+{% endfor %}
+
+<!-- Форма ответа -->
+{% if logged_in %}
+<div class="card mt-4">
+    <div class="card-body">
+        <h5>Ваше сообщение</h5>
+        <form method="POST">
+            <textarea name="content" class="form-control" rows="3" maxlength="500" placeholder="Напишите свой ответ..."></textarea>
+            <button type="submit" class="btn btn-primary mt-2">Отправить</button>
+        </form>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">
+    <a href="{{ url_for('login') }}">Войдите</a>, чтобы участвовать в обсуждении.
+</div>
+{% endif %}
+
+{% endblock %}

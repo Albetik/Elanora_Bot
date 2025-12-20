@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Форум — FriendHub{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>💬 Форум</h2>
+    {% if logged_in %}
+        <a href="{{ url_for('create_topic') }}" class="btn btn-primary">+ Новая тема</a>
+    {% endif %}
+</div>
+
+<!-- Фильтры категорий -->
+<div class="category-tabs">
+    <a href="{{ url_for('forum') }}" class="category-tab {% if not category %}active{% endif %}">Все</a>
+    <a href="{{ url_for('forum', cat='help') }}" class="category-tab {% if category == 'help' %}active{% endif %}">🆘 Помощь</a>
+    <a href="{{ url_for('forum', cat='suggestion') }}" class="category-tab {% if category == 'suggestion' %}active{% endif %}">💡 Предложения</a>
+    <a href="{{ url_for('forum', cat='bug') }}" class="category-tab {% if category == 'bug' %}active{% endif %}">🐞 Баги</a>
+    <a href="{{ url_for('forum', cat='chat') }}" class="category-tab {% if category == 'chat' %}active{% endif %}">🗨️ Общение</a>
+</div>
+
+<!-- Список тем -->
+{% if topics %}
+    {% for topic in topics %}
+    <div class="forum-topic">
+        <div class="topic-header">
+            <a href="{{ url_for('topic', topic_id=topic.id) }}" class="topic-title">{{ topic.title }}</a>
+            <span class="topic-badge bg-{{ 'info' if topic.category == 'help' else 'warning' if topic.category == 'suggestion' else 'danger' if topic.category == 'bug' else 'primary' }}">
+                {{ topic.category }}
+            </span>
+        </div>
+        <div class="topic-meta">
+            Автор: {{ topic.author }} • {{ topic.created }}
+        </div>
+        <div class="mt-2">
+            <a href="{{ url_for('topic', topic_id=topic.id) }}" class="btn btn-outline-primary btn-sm">💬 Обсуждение</a>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+<div class="text-center py-5 text-muted">
+    {% if category %}
+        В категории "{{ category }}" пока нет тем.
+    {% else %}
+        Тем пока нет. Стань первым, кто начнёт обсуждение!
+    {% endif %}
+    {% if logged_in %}
+        <a href="{{ url_for('create_topic') }}" class="btn btn-primary mt-3">+ Создать тему</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Серверы — FriendHub{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>🎮 Серверы Minecraft</h2>
+    {% if logged_in %}
+        <a href="{{ url_for('add_server') }}" class="btn btn-primary">➕ Добавить сервер</a>
+    {% endif %}
+</div>
+
+{% if servers %}
+<div class="row">
+    {% for server in servers %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="resource-card">
+            <div class="resource-body">
+                <h3 class="resource-title">{{ server.name }}</h3>
+                <p class="text-muted">{{ server.host }}:{{ server.port }}</p>
+                <p>
+                    {% if server.online %}
+                        <span class="text-success"><i class="fas fa-circle"></i> Онлайн</span>
+                    {% else %}
+                        <span class="text-danger"><i class="fas fa-circle"></i> Оффлайн</span>
+                    {% endif %}
+                </p>
+                <p class="text-muted small">Добавил: {{ server.author }}</p>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+    Серверов пока нет. Добавь свой!
+    {% if logged_in %}
+        <a href="{{ url_for('add_server') }}" class="btn btn-primary mt-3">➕ Добавить сервер</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

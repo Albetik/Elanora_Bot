@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}{{ resource.title }} — FriendHub{% endblock %}
+{% block content %}
+<div class="card p-4 mb-4">
+    <h2>{{ resource.title }}</h2>
+    <p class="text-muted">Автор: <strong>{{ resource.author }}</strong> • {{ resource.timestamp }}</p>
+    
+    <!-- Описание -->
+    <div class="description mt-3 mb-4">
+        {{ resource.description.replace('\n', '<br>') | safe }}
+    </div>
+    
+    <!-- Обложка -->
+    {% if resource.cover %}
+        <div class="my-4">
+            <img src="{{ url_for('static', filename='uploads/' + resource.cover) }}" 
+                 class="w-100 rounded" style="max-height: 400px; object-fit: contain;">
+        </div>
+    {% endif %}
+    
+    <!-- Доп. изображения -->
+    {% if resource.images %}
+        <div class="mt-4">
+            <h5>Скриншоты</h5>
+            <div class="row mt-2">
+                {% for img in resource.images %}
+                    <div class="col-md-4 mb-2">
+                        <img src="{{ url_for('static', filename='uploads/' + img) }}" 
+                             class="w-100 rounded" style="height: 150px; object-fit: cover;">
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+    
+    <!-- Секция скачивания — сразу после скриншотов -->
+    <div class="mt-4 p-3 bg-primary bg-opacity-10 rounded">
+        {% if resource.price > 0 %}
+            <p class="resource-price mb-2">💰 Цена: <i class="fas fa-star"></i> {{ resource.price }}</p>
+        {% else %}
+            <p class="text-success mb-2">✅ Бесплатно</p>
+        {% endif %}
+        {% if logged_in %}
+            <a href="{{ url_for('download', filename=resource.filename) }}" class="btn btn-success">📥 Скачать</a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="btn btn-success">📥 Скачать (войдите)</a>
+        {% endif %}
+    </div>
+    
+    <!-- Рейтинг -->
+    <div class="mt-4">
+        <h5>Оценка: 
+            {% if avg_rating > 0 %}
+                <span class="text-warning"><i class="fas fa-star"></i> {{ avg_rating }} ({{ rating_count }})</span>
+            {% else %}
+                <span class="text-muted">ещё нет оценок</span>
+            {% endif %}
+        </h5>
+        
+        {% if logged_in %}
+            <form method="POST" action="{{ url_for('rate_file', file_id=resource.id) }}" class="mt-2">
+                <div class="mb-2">
+                    <label class="form-label">Ваша оценка (1–5):</label>
+                    <select name="rating" class="form-control" required>
+                        <option value="5">5 ⭐ Отлично</option>
+                        <option value="4">4 ⭐ Хорошо</option>
+                        <option value="3">3 ⭐ Нормально</option>
+                        <option value="2">2 ⭐ Плохо</option>
+                        <option value="1">1 ⭐ Ужасно</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Комментарий (необязательно):</label>
+                    <textarea name="comment" class="form-control" rows="2" maxlength="200"></textarea>
+                </div>
+                <button type="submit" class="btn btn-warning">Оценить</button>
+            </form>
+        {% endif %}
+        
+        <!-- Отзывы -->
+        {% if ratings %}
+            <div class="mt-4">
+                <h6>Отзывы:</h6>
+                {% for r in ratings %}
+                    <div class="forum-comment mt-2">
+                        <strong>{{ r.user }}:</strong> {{ r.comment or 'Без комментария' }}
+                        <div class="text-warning mt-1">
+                            {% for i in range(r.rating) %}<i class="fas fa-star"></i>{% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

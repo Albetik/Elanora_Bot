@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Админ-панель — FriendHub{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>⚙️ Админ-панель</h2>
+    <a href="{{ url_for('index') }}" class="btn btn-outline-secondary">← На главную</a>
+</div>
+
+<!-- Пользователи -->
+<h3 class="mt-4">👥 Пользователи ({{ users|length }})</h3>
+<div class="table-responsive">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Логин</th>
+                <th>Email</th>
+                <th>Звёзды</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td><strong>{{ user.username }}</strong></td>
+                <td>{{ user.email }}</td>
+                <td>🌟 {{ user.stars }}</td>
+                <td>
+                    {% if user.email != 'albert2011albert2011@gmail.com' %}
+                        <form method="POST" action="{{ url_for('delete_user', username=user.username) }}" style="display:inline;" onsubmit="return confirm('Удалить всё содержимое?')">
+                            <button type="submit" class="btn btn-sm btn-danger">🗑️ Удалить</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('give_stars', username=user.username) }}" style="display:inline;">
+                            <input type="number" name="amount" min="1" max="10000" value="100" class="form-control d-inline" style="width:80px; display: inline-block; margin: 0 5px;">
+                            <button type="submit" class="btn btn-sm btn-outline-primary">+ Звёзды</button>
+                        </form>
+                    {% else %}
+                        <span class="badge bg-success">Вы</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Файлы -->
+<h3 class="mt-5">📁 Загруженные файлы ({{ files|length }})</h3>
+{% if files %}
+<div class="row">
+    {% for file in files|sort(attribute='id', reverse=True) %}
+    <div class="col-md-6 col-lg-4 mb-3">
+        <div class="card">
+            <div class="card-body">
+                <span class="badge bg-secondary">{{ file.category }}</span>
+                <h6 class="mt-2">{{ file.title }}</h6>
+                <p class="text-muted small">{{ file.description[:80] }}{% if file.description|length > 80 %}...{% endif %}</p>
+                <p>
+                    Автор: <strong>{{ file.author }}</strong><br>
+                    Цена: {% if file.price > 0 %}💰 {{ file.price }} звёзд{% else %}🆓 Бесплатно{% endif %}
+                </p>
+                <small class="text-muted">{{ file.timestamp }}</small>
+                <br>
+                <form method="POST" action="{{ url_for('delete_file', file_id=file.id) }}" style="display:inline;" onsubmit="return confirm('Удалить файл?')">
+                    <button type="submit" class="btn btn-sm btn-outline-danger mt-2">🗑️ Удалить</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="text-muted">Нет загруженных файлов.</p>
+{% endif %}
+
+<!-- Промокоды -->
+<h3 class="mt-5">🎟️ Промокоды</h3>
+<form method="POST" action="{{ url_for('create_promo') }}" class="mb-3">
+    <div class="input-group">
+        <input type="number" name="reward" class="form-control" placeholder="Награда в звёздах" min="1" required>
+        <button class="btn btn-success" type="submit">Создать промокод</button>
+    </div>
+</form>
+
+{% if promos %}
+<div class="table-responsive">
+    <table class="table table-sm">
+        <thead>
+            <tr>
+                <th>Код</th>
+                <th>Награда</th>
+                <th>Использован</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for code, data in promos.items() %}
+            <tr>
+                <td><code>{{ code }}</code></td>
+                <td>🌟 {{ data.reward }}</td>
+                <td>{{ data.used_by or '—' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p>Промокодов пока нет.</p>
+{% endif %}
+
+{% endblock %}

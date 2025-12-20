@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Редактировать файл — FriendHub{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <h2 class="mb-4">✏️ Редактировать "{{ file.title }}"</h2>
+            
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Название *</label>
+                    <input type="text" name="title" class="form-control" value="{{ file.title }}" required maxlength="100">
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Описание *</label>
+                    <textarea name="description" class="form-control" rows="5" required>{{ file.description }}</textarea>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Категория</label>
+                    <input type="text" class="form-control" value="{{ file.category }}" disabled>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Цена (в звёздах)</label>
+                    <input type="number" name="price" class="form-control" value="{{ file.price }}" min="0" step="1">
+                    <div class="form-text">0 — бесплатно. Изменение цены не влияет на уже купивших.</div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+                <a href="{{ url_for('resource', resource_id=file.id) }}" class="btn btn-secondary ms-2">Отмена</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

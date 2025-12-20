@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Редактировать профиль — FriendHub{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-6">
+        <div class="card p-4">
+            <h2 class="mb-4">✏️ Редактировать профиль</h2>
+            
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Текущий ник: <strong>{{ user.username }}</strong></label>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Новый ник *</label>
+                    <input type="text" name="nickname" class="form-control" value="{{ user.username }}" required maxlength="20" minlength="3">
+                    <div class="form-text">От 3 до 20 символов. Должен быть уникальным.</div>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" value="{{ user.email }}" disabled>
+                    <div class="form-text">Email нельзя изменить.</div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                <a href="{{ url_for('profile') }}" class="btn btn-secondary ms-2">Отмена</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

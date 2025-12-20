@@ -1,0 +1,2 @@
+1|FriendMain|mc.friendmain.ru|25565|Albetik
+2|astrummc|astrummc.su|25565|Albetik

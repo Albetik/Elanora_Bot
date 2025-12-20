@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card p-4">
+            <h2 class="mb-4">📤 Загрузить файл</h2>
+            
+            <form method="POST" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label class="form-label">Название *</label>
+                    <input type="text" name="title" class="form-control" required maxlength="100">
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Описание *</label>
+                    <textarea name="description" class="form-control" rows="5" required placeholder="Поддерживается несколько строк!"></textarea>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Категория *</label>
+                    <select name="category" class="form-control" required>
+                        <option value="mod">Мод</option>
+                        <option value="map">Карта</option>
+                        <option value="plugin">Плагин</option>
+                        <option value="pack">Сборка</option>
+                    </select>
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Основной файл *</label>
+                    <input type="file" name="file" class="form-control" required accept=".zip,.jar,.rar,.mcworld,.mcpack">
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Обложка (рекомендуется 600x400)</label>
+                    <input type="file" name="cover" class="form-control" accept="image/*">
+                </div>
+                
+                <div class="mb-3">
+                    <label class="form-label">Дополнительные изображения (до 3)</label>
+                    <input type="file" name="image1" class="form-control mb-2" accept="image/*">
+                    <input type="file" name="image2" class="form-control mb-2" accept="image/*">
+                    <input type="file" name="image3" class="form-control" accept="image/*">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label">Цена (в звёздах)</label>
+                    <input type="number" name="price" class="form-control" value="0" min="0">
+                    <div class="form-text">0 — бесплатно. После покупки файл всегда доступен.</div>
+                </div>
+                
+                <button type="submit" class="btn btn-success">📤 Загрузить</button>
+                <a href="{{ url_for('resources') }}" class="btn btn-secondary ms-2">Отмена</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

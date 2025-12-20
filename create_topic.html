@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4">
+            <h2>Новая тема на форуме</h2>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Заголовок</label>
+                    <input type="text" name="title" class="form-control" required maxlength="100">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Категория</label>
+                    <select name="category" class="form-control" required>
+                        <option value="help">Помощь</option>
+                        <option value="suggestion">Предложения</option>
+                        <option value="bug">Баги</option>
+                        <option value="chat">Общение</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-success">Создать</button>
+                <a href="{{ url_for('forum') }}" class="btn btn-secondary ms-2">Отмена</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

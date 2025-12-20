@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="profile-header text-center">
+    <img src="{{ url_for('static', filename='uploads/avatar_' + user.username + '.png') if avatar_exists else url_for('static', filename='img/default_avatar.png') }}" 
+         class="profile-avatar rounded-circle" alt="Аватар">
+    <h2>{{ user.username }}</h2>
+    <p class="text-muted">{{ user.email }}</p>
+    
+    <div class="profile-stats">
+        <div class="stat-item">
+            <div class="stat-value">{{ user.stars }}</div>
+            <div class="stat-label">Звёзды</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">{{ user_files|length }}</div>
+            <div class="stat-label">Загрузок</div>
+        </div>
+    </div>
+    
+    <div class="mt-3">
+        <a href="{{ url_for('edit_profile') }}" class="btn btn-outline-primary me-2">✏️ Изменить профиль</a>
+        <a href="{{ url_for('promo') }}" class="btn btn-outline-warning me-2">🎟️ Промокоды</a>
+        <a href="#transactions" class="btn btn-outline-info">💳 Транзакции</a>
+    </div>
+</div>
+
+<!-- Мои загрузки -->
+<h3>Мои загрузки</h3>
+{% if user_files %}
+<div class="row">
+    {% for res in user_files %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="resource-card resource-{{ res.category }}">
+            <!-- ... обложка ... -->
+            <div class="resource-body">
+                <h3 class="resource-title">{{ res.title }}</h3>
+                <div class="resource-meta">
+                    <span class="resource-price">
+                        {% if res.price > 0 %}<i class="fas fa-star"></i> {{ res.price }}{% else %}🆓{% endif %}
+                    </span>
+                </div>
+                <div class="d-flex gap-2 mt-2">
+                    <a href="{{ url_for('resource', resource_id=res.id) }}" class="btn btn-sm btn-outline-primary">Открыть</a>
+                    <a href="{{ url_for('edit_file', file_id=res.id) }}" class="btn btn-sm btn-outline-secondary">✏️</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p>Вы ещё ничего не загрузили.</p>
+{% endif %}
+
+<!-- Транзакции -->
+<div id="transactions" class="mt-5">
+    <h3>💳 Транзакции</h3>
+    {% if transactions %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Тип</th>
+                        <th>Сумма</th>
+                        <th>Описание</th>
+                        <th>Дата</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in transactions|sort(attribute='timestamp', reverse=True) %}
+                    <tr>
+                        <td>
+                            {% if t.type == 'income' %}<span class="text-success">Доход</span>
+                            {% elif t.type == 'spend' %}<span class="text-danger">Расход</span>
+                            {% else %}<span class="text-warning">Промокод</span>{% endif %}
+                        </td>
+                        <td>{{ t.amount }}</td>
+                        <td>{{ t.description }}</td>
+                        <td>{{ t.timestamp }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p>Транзакций пока нет.</p>
+    {% endif %}
+</div>
+{% endblock %}

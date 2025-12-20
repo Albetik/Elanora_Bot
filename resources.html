@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Загрузки — FriendHub{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>📁 Все загрузки</h2>
+    {% if logged_in %}
+        <a href="{{ url_for('upload') }}" class="btn btn-primary">➕ Добавить файл</a>
+    {% endif %}
+</div>
+
+<div class="category-tabs mb-4">
+    <a href="{{ url_for('resources') }}" class="category-tab {% if not category %}active{% endif %}">Все</a>
+    <a href="{{ url_for('resources', category='mod') }}" class="category-tab {% if category == 'mod' %}active{% endif %}">Моды</a>
+    <a href="{{ url_for('resources', category='map') }}" class="category-tab {% if category == 'map' %}active{% endif %}">Карты</a>
+    <a href="{{ url_for('resources', category='plugin') }}" class="category-tab {% if category == 'plugin' %}active{% endif %}">Плагины</a>
+    <a href="{{ url_for('resources', category='pack') }}" class="category-tab {% if category == 'pack' %}active{% endif %}">Сборки</a>
+    <a href="{{ url_for('resources', free='1') }}" class="category-tab {% if request.args.get('free') %}active{% endif %}">Бесплатно</a>
+</div>
+
+{% if resources %}
+<div class="row">
+    {% for res in resources %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="resource-card resource-{{ res.category }}">
+            <div class="position-relative">
+                {% if res.cover %}
+                    <img src="{{ url_for('static', filename='uploads/' + res.cover) }}" 
+                         class="w-100" style="height: 160px; object-fit: cover; border-radius: 16px 16px 0 0;">
+                {% else %}
+                    <div class="resource-header">
+                        {% if res.category == 'mod' %}<i class="fas fa-cube"></i>
+                        {% elif res.category == 'map' %}<i class="fas fa-map-marked-alt"></i>
+                        {% elif res.category == 'plugin' %}<i class="fas fa-plug"></i>
+                        {% elif res.category == 'pack' %}<i class="fas fa-box-open"></i>
+                        {% else %}<i class="fas fa-file"></i>{% endif %}
+                    </div>
+                {% endif %}
+                {% if res.avg_rating > 0 %}
+                    <div class="position-absolute top-0 start-0 bg-black bg-opacity-50 text-white px-2 py-1 rounded-bottom-end">
+                        <i class="fas fa-star"></i> {{ res.avg_rating }}
+                    </div>
+                {% endif %}
+            </div>
+            <div class "resource-body">
+                <h3 class="resource-title">{{ res.title }}</h3>
+                <p class="resource-desc">{{ res.description[:100] }}...</p>
+                <div class="resource-meta">
+                    <span class="resource-author">by {{ res.author }}</span>
+                    <span class="resource-price">
+                        {% if res.price > 0 %}<i class="fas fa-star"></i> {{ res.price }}{% else %}🆓{% endif %}
+                    </span>
+                </div>
+                <a href="{{ url_for('resource', resource_id=res.id) }}" class="btn btn-primary w-100 mt-2">Подробнее</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5 text-muted">
+    Загрузок пока нет.
+    {% if logged_in %}
+        <a href="{{ url_for('upload') }}" class="btn btn-primary mt-3">➕ Добавить свой файл</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
